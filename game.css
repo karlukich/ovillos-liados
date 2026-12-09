@@ -1,0 +1,23 @@
+/* Ovillos Liados: hilos de lana y ovillos. --ok, --bad y --wool los pone el aspecto elegido */
+.board > svg { --ok: #40C057; --bad: #F03E3E; --wool: #F783AC; touch-action: none; user-select: none; -webkit-user-select: none }
+.zone { fill: color-mix(in srgb, var(--z) 16%, transparent); stroke: var(--z); stroke-width: .5; stroke-dasharray: 2 1.4 }
+.zone.out { fill: color-mix(in srgb, var(--z) 30%, transparent); stroke-width: .8 }
+/* libre = verde y grueso como lana; liado = rojo, fino y a rayas (tenso) */
+.th { stroke-linecap: round; fill: none }
+.th.ok { stroke: var(--ok); stroke-width: 1.5 }
+.th.bad, .th.long { stroke: var(--bad); stroke-width: .9; stroke-dasharray: 2.4 1.2 }
+.th.el { stroke-width: 2; stroke-dasharray: .01 1.6 }
+.th.el.long { stroke-width: 2.4; stroke-dasharray: .01 2.8 }
+.th.zn.ok { stroke: var(--z); stroke-width: 2 }
+.ball { cursor: grab }
+.ball .in { transition: transform .12s }
+.ball.drag .in { transform: scale(1.25) }
+.ball .body { fill: var(--wool); stroke: color-mix(in srgb, var(--wool) 55%, #2A0A2A); stroke-width: .5 }
+.ball .swirl { fill: none; stroke: rgba(255,255,255,.6); stroke-width: .45; stroke-linecap: round }
+.ball.pin { cursor: not-allowed }
+.ball.pin .body { fill: color-mix(in srgb, var(--wool) 55%, var(--muted)) }
+.ball .needle { stroke: var(--muted); stroke-width: .5 }
+.ball .head { fill: var(--accent) }
+.ball.glow .in { animation: glow .7s ease-out }
+@keyframes glow { 0% { transform: scale(1.7); opacity: .4 } 100% { transform: scale(1); opacity: 1 } }
+@media (prefers-reduced-motion: reduce) { .ball.glow .in { animation: none } .ball .in { transition: none } }
