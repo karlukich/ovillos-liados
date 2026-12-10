@@ -35,11 +35,11 @@ function movePoint(st, i, x, y) {
   return true;
 }
 const atHome = (st, i) => dist(st.pos[i], st.home[i]) < .5;
-// pista: lleva a su sitio el ovillo descolocado que más problemas quita
+// pista: lleva a su sitio el ovillo descolocado que más problemas quita (evitando dejarlo encima de otro ovillo)
 function hint(st) {
   let best = -1, bestN = Infinity;
   st.pos.forEach((p, i) => { if (st.pinned[i] || atHome(st, i)) return;
-    const P = st.pos.slice(); P[i] = st.home[i]; const n = problems(st, P).n; if (n < bestN) { bestN = n; best = i } });
+    const P = st.pos.slice(); P[i] = st.home[i]; const n = problems(st, P).n + (st.pos.some((q, k) => k !== i && dist(q, st.home[i]) < 9) ? 1000 : 0); if (n < bestN) { bestN = n; best = i } });
   if (best >= 0) movePoint(st, best, ...st.home[best]);
   return best;
 }
@@ -70,7 +70,8 @@ function graph(p, r) {
           pts.every((q, k) => k === i || k === j || segDist(q, pts[i], pts[j]) >= CLEAR)) edges.push([i, j]);
     const deg = pts.map((_, i) => edges.filter(e => e.includes(i)).length);
     if ((deg.some(d => d < 2) || !connected(p.n, edges)) && t < 40) continue;
-    const target = Math.round(p.n * p.dens), order = edges.map((_, k) => k), gone = new Set();
+    // la densidad varía un poco en cada nivel para que la forma del enredo no se repita
+    const target = Math.round(p.n * (p.dens + (r() - .5) * .5)), order = edges.map((_, k) => k), gone = new Set();
     for (let k = order.length - 1; k > 0; k--) { const j = Math.floor(r() * (k + 1)); [order[k], order[j]] = [order[j], order[k]] }
     for (const k of order) {
       if (edges.length - gone.size <= target) break; const [a, b] = edges[k];
@@ -109,7 +110,7 @@ const MECH_AT = { pins: 1, dense: 2, zones: 3, elastic: 4, timer: 5, moveLimit: 
 const MODE_TUNE = { facil: { off: 0, hints: 3, slack: .8, sec: 9, par: 1.3 }, medio: { off: 20, hints: 2, slack: .5, sec: 7, par: 1.15 }, dificil: { off: 45, hints: 1, slack: .3, sec: 5.5, par: 1 } };
 function levelSpec(l, mode = 'facil') {
   const M = MODE_TUNE[mode] || MODE_TUNE.facil, w = Math.floor((l - 1) / LEN_W), boss = (l - 1) % LEN_W === LEN_W - 1, d = l + M.off, has = m => w >= MECH_AT[m];
-  const n = Math.min(has('big') ? 26 : 21, 5 + Math.floor(d / 18) + (boss ? 3 : 0) + (has('big') ? 4 : 0));
+  const n = Math.min(has('big') ? 26 : 21, 5 + Math.floor((d + (l % 2) * 9) / 18) + (boss ? 3 : 0) + (has('big') ? Math.min(4, 2 + Math.floor((l - 241) / 10)) : 0)); // los tableros grandes crecen poco a poco
   return { n, dens: (has('dense') ? 1.75 : 1.35) + Math.min(.25, d / 1200), pins: has('pins') ? 1 + Math.floor(n / 10) : 0,
     zones: has('zones') ? Math.min(3, 1 + Math.floor(n / 10)) : 0, elastic: has('elastic') ? 1 + Math.floor(n / 9) : 0,
     timer: has('timer'), moveLimit: has('moveLimit'), hints: M.hints, slack: M.slack, sec: M.sec, parK: M.par, world: w, boss };

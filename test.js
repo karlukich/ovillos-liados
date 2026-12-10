@@ -49,7 +49,7 @@ for (const mode of ['facil', 'medio', 'dificil'])
 chk(Object.values(seen).every(v => v > 0), 'alguna regla no aparece ' + JSON.stringify(seen));
 // cada regla empieza justo en su mundo
 for (const [m, w] of Object.entries(E.MECH_AT)) { const a = E.levelSpec(w * 30), b = E.levelSpec(w * 30 + 1);
-  const on = p => ({ pins: p.pins > 0, dense: p.dens >= 1.75, zones: p.zones > 0, elastic: p.elastic > 0, timer: p.timer, moveLimit: p.moveLimit, big: p.n > 21 })[m];
+  const on = p => ({ pins: p.pins > 0, dense: p.dens >= 1.75, zones: p.zones > 0, elastic: p.elastic > 0, timer: p.timer, moveLimit: p.moveLimit, big: p.n > E.levelSpec(w * 30 - 1).n + 1 })[m];
   chk(!on(a) && on(b) || m === 'big' && on(b), `regla ${m} en mundo ${w + 1}`) }
 // el modo cambia la dificultad
 chk(E.levelSpec(100, 'dificil').n > E.levelSpec(100, 'facil').n, 'difícil más grande');

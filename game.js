@@ -13,7 +13,7 @@ function paint() {
   const P = st.pos; pr = problems(st);
   st.edges.forEach(([a, b], i) => { const l = lines[i];
     l.setAttribute('x1', P[a][0]); l.setAttribute('y1', P[a][1]); l.setAttribute('x2', P[b][0]); l.setAttribute('y2', P[b][1]);
-    l.setAttribute('class', 'th' + (st.maxLen[i] ? ' el' : '') + (st.zones.some(z => z.e === i) ? ' zn' : '') + (pr.bad[i] ? ' bad' : pr.long[i] ? ' long' : ' ok')) });
+    l.setAttribute('class', 'th' + (st.maxLen[i] ? ' el' : '') + (st.zones.some(z => z.e === i) ? ' zn' : '') + (pr.bad[i] ? ' bad' : pr.long[i] || pr.out[st.zones.findIndex(z => z.e === i)] ? ' long' : ' ok')) }); // rojo = algo falla en ese hilo
   rings.forEach((c, k) => c.setAttribute('class', 'zone' + (pr.out[k] ? ' out' : '')));
   P.forEach((p, i) => balls[i].setAttribute('transform', `translate(${p[0].toFixed(2)} ${p[1].toFixed(2)})`));
 }
@@ -60,8 +60,8 @@ function up(e) {
 function after() {
   hud();
   if (!pr.n) { S.sfx('clear'); const stars = (moves <= st.starMoves ? 3 : moves <= 2 * st.starMoves ? 2 : 1) - (usedHint ? 1 : 0);
-    return S.end(true, { stars: Math.max(1, stars), sub: `${moves} ${moves === 1 ? 'movimiento' : 'movimientos'}.` }) }
-  if (st.maxMoves && moves >= st.maxMoves) S.end(false, { why: 'moves', title: '¡Sin movimientos!', sub: 'Cada movimiento cuenta: mira bien qué hilos se cruzan antes de arrastrar.' });
+    return S.end(true, { stars: Math.max(1, stars), sub: `${moves} ${moves === 1 ? 'movimiento' : 'movimientos'}.` + (stars < 3 ? ` Para tres estrellas: ${st.starMoves} o menos y sin pista.` : '') }) }
+  if (st.maxMoves && moves >= st.maxMoves) S.end(false, { why: 'moves', title: '¡Sin movimientos!', sub: 'Antes de arrastrar, piensa dónde va cada ovillo. Si te atascas, usa la pista.' });
 }
 function useHint() {
   if (!hints || S.done || drag || !st) return;
@@ -77,7 +77,7 @@ function paintSkin() { if (!svgEl) return;
 
 return {
   key: 'ovillos', title: 'Ovillos Liados', logo: 'Ovillos<br>Liados', tagline: 'Desenreda la lana, hilo a hilo',
-  worldLen: LEN_W, dailyLevel: 140, firstTip: 'Arrastra los ovillos hasta que ningún hilo se cruce con otro.',
+  worldLen: LEN_W, dailyLevel: 140, firstTip: 'Arrastra los ovillos hasta que ningún hilo se cruce con otro ni pase por encima de un ovillo.',
   modeInfo: { facil: '3 pistas', medio: '2 pistas', dificil: '1 pista' },
   actionLabel: 'Pista', actionIcon: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
   stats: [{ key: 'drags', label: 'ovillos movidos' }, { key: 'fixed', label: 'cruces deshechos' }, { key: 'hints', label: 'pistas usadas' }],

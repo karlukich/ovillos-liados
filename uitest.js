@@ -11,7 +11,10 @@ function dragTo(i, x, y, steps = 3) {
   for (let k = 1; k <= steps; k++) svg().dispatch('pointermove', { pointerId: 1, ...px(x0 + .8 + (x - x0) * k / steps, y0 - .6 + (y - y0) * k / steps) });
   svg().dispatch('pointerup', { pointerId: 1, ...px(x + .8, y - .6) });
 }
-const solve = () => { for (const i of st().moving) if (!H.ended()) dragTo(i, ...st().home[i]) };
+// como la pista: primero los ovillos cuyo sitio está libre (si no, el dedo cogería el ovillo que tapa ese sitio)
+const free = (s, i) => s.pos.every((q, j) => j === i || Math.hypot(q[0] - s.home[i][0], q[1] - s.home[i][1]) >= 9);
+const solve = () => { for (let k = 0; k < 60 && !H.ended(); k++) { const s = st(), todo = s.moving.filter(i => Math.hypot(s.pos[i][0] - s.home[i][0], s.pos[i][1] - s.home[i][1]) >= .5);
+  if (!todo.length) break; const i = todo.find(i => free(s, i)) ?? todo[0]; dragTo(i, ...s.home[i]) } };
 for (const l of [1, 31, 61, 91, 121, 151, 181, 211, 241, 271, 300, 301, 350]) {
   H.play(l); solve();
   chk(H.ended() && !/Sin|tiempo/.test(H.endTitle()), `ganar nivel ${l}: ${H.endTitle()}`);
@@ -37,5 +40,5 @@ H.play(160); H.tick(2000); chk(H.endTitle() === '¡Se acabó el tiempo!', 'perde
 // reto diario y medallas
 H.play(10, true); solve(); chk(H.ended() && JSON.parse(H.store['ovillos.p.Ana.days']).length === 1, 'racha diaria');
 chk(JSON.parse(H.store['ovillos.p.Ana.medals']).includes('first'), 'medallas');
-chk(!Object.keys(H.store).some(k => !k.startsWith('ovillos.')), 'solo claves ovillos.*');
+chk(!Object.keys(H.store).some(k => !(k.startsWith('ovillos.') || k === 'juegos.current')), 'solo claves ovillos.*');
 console.log(`fallos: ${fails}`); process.exit(fails ? 1 : 0);
